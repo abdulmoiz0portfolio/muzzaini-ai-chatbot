@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="monetag" content="df7c78d753767473a30739bcfa5b65a7">
+  <meta charset="UTF-8">
+  <title>MUZZAINI AI</title>
+  <style>
+    /* General Setup */
+    body {margin:0; background:#121212; font-family:"Segoe UI",sans-serif; color:#fff;}
+
+    /* Modal Styles for Profile & API Key */
+    .modal-container { 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      background: rgba(0, 0, 0, 0.85); display: none; 
+      justify-content: center; align-items: center; z-index: 10000; 
+    }
+    .modal-form { 
+      background: #2d3748; padding: 30px; border-radius: 15px; 
+      width: 90%; max-width: 500px; text-align: center; 
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5); 
+      animation: fadeIn 0.3s ease-out; 
+    }
+    .modal-form h2 { margin-top: 0; color: #4c6ef5; }
+    .modal-form p { color: #a0aec0; margin-bottom: 20px;}
+    .modal-input { 
+      width: calc(100% - 24px); padding: 12px; margin-bottom: 15px; 
+      border-radius: 8px; border: 1px solid #4a5568; 
+      background: #1a202c; color: white; font-size: 16px; 
+    }
+    .modal-submit { 
+      width: 100%; padding: 12px 30px; 
+      background: #4c6ef5; color: white; border: none; 
+      border-radius: 8px; cursor: pointer; font-size: 16px; 
+      transition: background 0.3s; 
+    }
+    .modal-submit:hover { background: #3b5bdb; }
+    .skip-btn { background: #6c757d; margin-top: 10px; }
+    .skip-btn:hover { background: #5a6268; }
+
+    /* Loading Screen Styles */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #2d3748, #4a5568);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    .loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .loader {
+      width: 80px;
+      height: 80px;
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid #4c6ef5;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 30px;
+    }
+    
+    .loading-text {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #4c6ef5, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+    
+    .loading-subtitle {
+      font-size: 1rem;
+      color: #e2e8f0;
+      opacity: 0.7;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    .progress-bar {
+      width: 200px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4c6ef5, #ffd700);
+      width: 0%;
+      border-radius: 2px;
+      animation: loadProgress 3s ease-out forwards;
+    }
+    
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      25% { width: 30%; }
+      50% { width: 60%; }
+      75% { width: 85%; }
+      100% { width: 100%; }
+    }
+    
+    /* Landing Page Styles */
+    .landing-page {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #2d3748, #4a5568);
+      text-align: center;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .landing-title {
+      font-size: 4rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, #4c6ef5, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 20px rgba(76, 110, 245, 0.5);
+      }
+      to {
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+      }
+    }
+    
+    .landing-subtitle {
+      font-size: 1.5rem;
+      margin-bottom: 40px;
+      color: #e2e8f0;
+      opacity: 0.9;
+    }
+    
+    .get-started-btn {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+      border: none;
+      border-radius: 50px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(76, 110, 245, 0.4);
+      font-weight: 600;
+    }
+    
+    .get-started-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(76, 110, 245, 0.6);
+      background: linear-gradient(135deg, #3b5bdb, #2948c7);
+    }
+    
+    .features-preview {
+      margin-top: 60px;
+      display: flex;
+      gap: 30px;
+      opacity: 0.7;
+    }
+    
+    .feature-icon {
+      font-size: 2rem;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    
+    .feature-icon:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    
+    /* App Container Styles */
+    .app-container {
+      display: none;
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .back-to-landing {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      padding: 10px 20px;
+      background: #6c757d;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    
+    .back-to-landing:hover {
+      background: #5a6268;
+    }
+    
+    .top-bar {
+      padding: 15px 20px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      background: #1a1a1a;
+    }
+    
+    .top-bar-btn {
+      padding: 10px 20px; 
+      background: #4a5568; 
+      border: none; 
+      border-radius: 8px; 
+      color: white; 
+      cursor: pointer; 
+      transition: background 0.3s ease; 
+      text-decoration: none;
+    }
+    
+    .logout-btn {
+      background: #c53030;
+    }
+    
+    /* Original App Styles */
+    .chat-wrapper {
+      max-width:800px; margin:20px auto; display:flex; flex-direction:column;
+      border-radius:20px; background:#1e1e1e; box-shadow:0 8px 30px rgba(0,0,0,.5);
+      height:90vh; overflow:hidden;
+    }
+    header {background:linear-gradient(135deg,#2d3748,#4a5568); text-align:center; padding:20px;}
+    header h1 {margin:0;font-size:1.8rem;}
+    .chat-pinned {
+      background: linear-gradient(135deg, #2c5282, #3182ce);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+    }
+
+    .chat-pinned a {
+      color: #ffd700;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .chat-pinned a:hover {
+      text-decoration: underline;
+    }
+    .chat-container {flex:1; padding:15px; overflow-y:auto; background:#2a2a2a;}
+    .chat-input {display:flex; gap:10px; padding:12px; background:#1f1f1f;}
+    #commandInput {flex:1; border-radius:20px; border:1px solid #444; padding:10px 15px;
+      background:#2d2d2d; color:#fff;}
+    button {border:none; border-radius:20px; padding:10px 18px; background:#4c6ef5;
+      color:#fff; cursor:pointer;}
+    button:hover {background:#3b5bdb;}
+    .chat-status {background:#1a1a1a; text-align:center; padding:10px; font-size:14px;}
+    .message {display:flex; margin-bottom:12px;}
+    .user-message {justify-content:flex-end;}
+    .assistant-message {justify-content:flex-start;}
+    .message-content {max-width:70%; border-radius:14px; padding:10px 14px;}
+    .user-message .message-content {background:#4c6ef5;}
+    .assistant-message .message-content {background:#343a40;}
+    .typing-indicator {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      font-size: 16px;
+      color: #a0aec0;
+      gap: 4px;
+    }
+    .typing-indicator .dot {
+      width: 8px;
+      height: 8px;
+      background-color: #4c6ef5;
+      border-radius: 50%;
+      display: inline-block;
+      animation: typingDot 1.2s infinite;
+    }
+    .typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+    
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-10px); opacity: 1; }
+    }
+    
+    .loading {display:none; justify-content:center; align-items:center; gap:8px; padding:6px;}
+    .spinner {width:20px; height:20px; border:3px solid rgba(255,255,255,.2);
+      border-top-color:#4c6ef5; border-radius:50%; animation:spin 1s linear infinite;}
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Navigation styles */
+    .nav-container {text-align:center; margin:10px; background:#223; padding:10px; border-radius:10px;}
+    .nav-button {margin:0 5px;}
+    
+    /* Image generator styles */
+    .image-generator-wrapper {
+      max-width:850px; margin:20px auto; background:#1e1e1e; 
+      border-radius:20px; padding:20px; box-shadow:0 8px 30px rgba(0,0,0,.5);
+    }
+    #imagePromptInput {
+      width:40%; padding:12px; border-radius:10px; border:1px solid #444;
+      background:#2d2d2d; color:#fff;
+    }
+    #imageSizeInput, #imageCountInput {
+      padding:12px; border-radius:10px; border:1px solid #444;
+      background:#2d2d2d; color:#fff;
+    }
+    #imageLoadingEl {display:none; margin:20px 0; text-align:center;}
+    #imageOutputContainer {
+      text-align:center; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:center;
+    }
+    .image-block {
+      margin:10px; padding:10px; background:#2a2a2a; border-radius:10px;
+      box-shadow:0 4px 8px rgba(0,0,0,.5); max-width:45%;
+    }
+    .image-block img {
+      max-width:100%; border-radius:10px; display:block; margin-bottom:8px;
+    }
+    .download-btn {
+      display:inline-block; padding:6px 12px; background:#4c6ef5; color:#fff; border-radius:6px;
+      text-decoration:none; font-size:14px;
+    }
+    .download-btn:hover {background:#3b5bdb;}
+    .image-status {background:#1a1a1a; text-align:center; padding:10px; font-size:14px;}
+  </style>
+</head>
+<body>
+
+  <!-- MODAL 1: Profile Creation -->
+  <div id="profileContainer" class="modal-container">
+    <div class="modal-form">
+      <h2>Create Your Profile</h2>
+      <p>Please enter your name and email to personalize your experience. This is saved only in your browser.</p>
+      <input type="text" id="nameInput" class="modal-input" placeholder="Enter Your Name" required>
+      <input type="email" id="emailInput" class="modal-input" placeholder="Enter Your Email" required>
+      <button id="profileSubmit" class="modal-submit">Next →</button>
+   
